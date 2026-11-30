@@ -10,7 +10,6 @@ const authRoute = require('./auth/route');
 const v1Route = require('./v1/route');
 const securityRoute = require('./security/route');
 const emailQuotaRoute = require('./email-quota/route');
-const playerRoute = require('./player/route');
 const emailquota = require('../../lib/emailquota');
 const { makeRateLimit } = require('../../lib/ratelimit');
 const users = require('../../lib/users');
@@ -36,8 +35,6 @@ router.use('/activity', activityRoute);
 router.use('/verify-log', verifyLogRoute);
 router.use('/security', securityRoute);
 router.use('/email-quota', emailQuotaRoute);
-// endpoint untuk player in-browser (project-xml resolver, sample media, preset contoh)
-router.use('/', playerRoute);
 
 // login/daftar dibatasi dulu, baru masuk ke route akun
 router.use('/auth/login', rlLogin);
