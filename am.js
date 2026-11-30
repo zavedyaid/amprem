@@ -8,7 +8,6 @@ const crypto = require('crypto')
 const fs = require('fs')
 const path = require('path')
 const readline = require('readline')
-const { recordActivation } = require('./lib/stats')
 
 const cfg = {
   key: 'AIzaSyDtG1AU22ErnQD60AzBAcaknySiz9_CEq0',
@@ -121,7 +120,7 @@ async function auth(email, raw) {
 }
 
 async function pro(id) {
-  const o = 'zavedya-' + crypto.randomBytes(6).toString('hex')
+  const o = 'neo-' + crypto.randomBytes(6).toString('hex')
   const b = {
     data: {
       productId: 'am.full.sub.annual.19q4',
@@ -171,7 +170,6 @@ async function run() {
     console.log('login', v.email, '| baru:', v.baru)
     const q = await pro(v.id)
     console.log(q.ok ? 'premium ' + q.order : 'gagal: ' + q.why)
-    if (q.ok) recordActivation({ email: em, uid: v.uid, order: q.order })
     put(em, { id: v.id, ref: v.ref, uid: v.uid, pro: q.ok })
     console.log('tersimpan')
   }
@@ -184,7 +182,6 @@ async function run() {
     if (!r.ok) return console.log('gagal: ' + r.why)
     const q = await pro(r.id)
     console.log(q.ok ? 'premium ' + q.order : 'gagal: ' + q.why)
-    if (q.ok) recordActivation({ email: em, uid: s.uid, order: q.order })
   }
 
   if (p === '4') console.log(J.stringify(db(), null, 2))

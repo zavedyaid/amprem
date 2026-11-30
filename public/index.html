@@ -252,9 +252,7 @@ footer.btm b{color:var(--ink); font-weight:500}
       <a href="#form">Aktivasi</a>
       <a href="#panduan">Panduan</a>
       <a href="#faq">FAQ</a>
-      <a href="/docs">Docs API</a>
     </nav>
-    <a class="btn acct" href="/akun">Akun <span class="arw">&rarr;</span></a>
     <div class="status" id="srv"><i class="dot"></i><span id="srv-txt">…</span></div>
   </div>
 </header>
@@ -290,21 +288,6 @@ footer.btm b{color:var(--ink); font-weight:500}
   <!-- ============ FORM ============ -->
   <section class="sect" id="form">
     <span class="eyebrow">01 · aktivasi</span>
-
-    <!-- peringatan kuota email Firebase (5 email/hari per project) -->
-    <div class="lockbar" id="quotaBar">
-      <span class="lk">!</span>
-      <div class="lktext"><b>Kuota email magic link habis</b><span id="quota-info">-</span></div>
-    </div>
-
-    <!-- aktivasi ulang tanpa email (dipakai kalau kuota email magic link habis) -->
-    <div class="lockbar sesi" id="sesi">
-      <span class="lk">&#8635;</span>
-      <div class="lktext"><b>Sesi tersimpan</b><span id="sesi-info">-</span></div>
-      <button class="btn pri" id="bSesi">Aktivasi ulang</button>
-      <button class="btn tiny" id="bLupa">Lupakan</button>
-    </div>
-    <div id="mSesi" class="msg"></div>
 
     <div class="steps">
       <div id="n1" class="on">01 · email</div>
@@ -479,8 +462,6 @@ footer.btm b{color:var(--ink); font-weight:500}
     <div>
       <h4>Informasi</h4>
       <a href="#form">Status &amp; hasil</a>
-      <a href="/docs">Dokumentasi API</a>
-      <a href="/akun">Akun &amp; API key</a>
     </div>
   </div>
   <footer class="btm">
@@ -498,8 +479,6 @@ const fmt = n => Number(n || 0).toLocaleString('id-ID')
 
 /* ---------- tanpa login: aktivasi publik (cukup email) ---------- */
 const authH = () => ({})
-let authed = true
-function lockForm() {}
 
 const count = (el, to) => {
   const from = 0, dur = 750, t0 = performance.now()
@@ -538,41 +517,6 @@ const say = (id, txt, ok) => {
 }
 const busy = (b, on, t) => { b.disabled = on; if (t) b.textContent = t }
 
-/* ---------- sesi tersimpan: aktivasi ulang tanpa email ---------- */
-const SESI_KEY = 'am_sesi'
-const bacaSesi = () => { try { return JSON.parse(localStorage.getItem(SESI_KEY) || 'null') } catch { return null } }
-function simpanSesi(d) {
-  if (!d || !d.refreshToken) return
-  try {
-    localStorage.setItem(SESI_KEY, JSON.stringify({
-      email: d.email, uid: d.uid, refreshToken: d.refreshToken, until: d.displayUntil || d.validUntilLabel, ts: Date.now()
-    }))
-  } catch {}
-  renderSesi()
-}
-function renderSesi() {
-  const s = bacaSesi()
-  const box = $('sesi')
-  if (!box) return
-  if (!s || !s.refreshToken) { box.classList.remove('show'); return }
-  const kapan = s.ts ? new Date(s.ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'
-  $('sesi-info').textContent = s.email + ' · aktivasi terakhir ' + kapan + (s.until ? ' · aktif s/d ' + s.until : '')
-  box.classList.add('show')
-}
-renderSesi()
-
-/* peringatan kuota email Firebase (5 email/hari per project, dipakai bareng) */
-function cekKuota() {
-  fetch('/api/email-quota').then(r => r.json()).then(j => {
-    const box = $('quotaBar')
-    if (!box || !j.exhausted) return
-    $('quota-info').textContent = 'Kuota email magic link Firebase sudah habis untuk hari ini (5 email/hari per project, dipakai bareng semua panel). '
-      + (bacaSesi() ? 'Pakai tombol "Aktivasi ulang" di kartu berikutnya — tanpa email.' : 'Kuota reset sekali sehari, coba lagi nanti.')
-    box.classList.add('show')
-  }).catch(() => {})
-}
-cekKuota()
-
 function tampilHasil(d) {
   $('r-em').textContent = d.email
   $('r-uid').textContent = d.uid
@@ -586,25 +530,18 @@ function tampilHasil(d) {
   $('r-tok').textContent = d.idToken
   $('r-raw').textContent = JSON.stringify(d.premiumResponse || { error: d.premiumError || null }, null, 2)
   window.__tok = d.idToken
-  simpanSesi(d)
   step(3)
 }
 
 $('b1').onclick = async () => {
-  if (!authed) { lockForm(true); return say('m1', 'kamu harus masuk dulu untuk aktivasi.', 0) }
   const em = $('em').value.trim()
   if (!em.includes('@')) return say('m1', 'email gak valid', 0)
   const b = $('b1'); busy(b, true, 'mengirim...')
   try {
     const r = await fetch('/api/send-link', { method: 'POST', headers: {'content-type':'application/json', ...authH()}, body: JSON.stringify({ email: em }) })
     const j = await r.json()
-    if (r.status === 401) { localStorage.removeItem('am_token'); authed = false; lockForm(true); say('m1', 'sesi habis — masuk lagi dulu.', 0) }
-    else if (j.success) { say('m1', 'link terkirim, cek email', 1); $('w-em').textContent = em; setTimeout(() => step(2), 700) }
-    else {
-      let m = j.message || 'gagal'
-      if (/kuota/i.test(m) && bacaSesi()) m += ' Kalau kamu sudah pernah aktivasi, pakai tombol "Aktivasi ulang" di atas — tidak perlu email.'
-      say('m1', m, 0)
-    }
+    if (j.success) { say('m1', 'link terkirim, cek email', 1); $('w-em').textContent = em; setTimeout(() => step(2), 700) }
+    else say('m1', j.message || 'gagal', 0)
   } catch { say('m1', 'server gak nyambung', 0) }
   busy(b, false); b.textContent = 'Kirim link \u2192'
 }
@@ -618,8 +555,7 @@ $('b3').onclick = async () => {
   try {
     const r = await fetch('/api/verify-link', { method: 'POST', headers: {'content-type':'application/json', ...authH()}, body: JSON.stringify({ email: $('w-em').textContent, magicLink: raw }) })
     const j = await r.json()
-    if (r.status === 401) { localStorage.removeItem('am_token'); authed = false; lockForm(true); say('m2', 'sesi habis — masuk lagi dulu.', 0) }
-    else if (j.success) {
+    if (j.success) {
       tampilHasil(j.data)
     } else say('m2', j.message || 'gagal', 0)
   } catch { say('m2', 'server gak nyambung', 0) }
@@ -627,25 +563,6 @@ $('b3').onclick = async () => {
 }
 
 /* aktivasi ulang dari sesi tersimpan (tanpa email) */
-$('bSesi').onclick = async () => {
-  const s = bacaSesi()
-  if (!s || !s.refreshToken) return say('mSesi', 'belum ada sesi tersimpan di browser ini.', 0)
-  if (!authed) { lockForm(true); return say('mSesi', 'masuk dulu ke akun panel, lalu coba lagi.', 0) }
-  const b = $('bSesi'); busy(b, true, 'memproses...')
-  try {
-    const r = await fetch('/api/relink', { method: 'POST', headers: { 'content-type': 'application/json', ...authH() }, body: JSON.stringify({ refreshToken: s.refreshToken }) })
-    const j = await r.json()
-    if (r.status === 401) { localStorage.removeItem('am_token'); authed = false; lockForm(true); say('mSesi', 'sesi akun panel habis — masuk lagi dulu.', 0) }
-    else if (j.success) { say('mSesi', j.message || 'berhasil', 1); tampilHasil(j.data) }
-    else {
-      say('mSesi', j.message || 'gagal', 0)
-      if (/tidak berlaku|kedaluwarsa/i.test(j.message || '')) { localStorage.removeItem(SESI_KEY); renderSesi() }
-    }
-  } catch { say('mSesi', 'server gak nyambung', 0) }
-  busy(b, false); b.textContent = 'Aktivasi ulang'
-}
-$('bLupa').onclick = () => { localStorage.removeItem(SESI_KEY); renderSesi(); say('mSesi', 'sesi tersimpan dihapus dari browser ini.', 1) }
-
 $('b4').onclick = () => { navigator.clipboard.writeText(window.__tok || ''); $('b4').textContent = 'copied' }
 $('b5').onclick = () => { $('lk').value = ''; step(1) }
 
