@@ -1,0 +1,12 @@
+# service render preset (engine am-render + ffmpeg statis ~600MB) — jangan di-commit
+render-service/
+# panel NestJS (neo.zavedya.id)
+neo/
+
+# state lokal: akun, secret token, ledger — JANGAN dihapus / di-commit
+data/
+.backup/
+
+node_modules/
+.env
+*.log

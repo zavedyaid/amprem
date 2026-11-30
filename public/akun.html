@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f6f1">
+<link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>Akun &amp; API Key — am activate by zavedya</title>
+<meta name="description" content="Masuk atau daftar untuk mengelola API key integrasi bot WhatsApp / web / aplikasi ke panel aktivasi Alight Motion Premium.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="am activate by zavedya">
+<meta property="og:title" content="Akun &amp; API Key — am activate by zavedya">
+<meta property="og:description" content="Daftar akun, ambil API key, pantau kuota aktivasi, dan ganti key kapan saja.">
+<meta property="og:url" content="https://am.zavedya.id/akun">
+<meta property="og:image" content="https://am.zavedya.id/og-akun.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="am activate — akun &amp; API key">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Akun &amp; API Key — am activate by zavedya">
+<meta name="twitter:description" content="Daftar akun, ambil API key, pantau kuota aktivasi.">
+<meta name="twitter:image" content="https://am.zavedya.id/og-akun.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8f6f1; --ink:#171717; --card:#ffffff; --mut:#f1efe9;
+  --dim:#5c5c5c; --faint:#8a8a84; --acc:#f02719; --acc-d:#b81b0f; --ok:#1c7a34;
+  --sans:'Zen Kaku Gothic New',Nunito,ui-sans-serif,system-ui,sans-serif;
+  --disp:'Anton','Zen Kaku Gothic New',ui-sans-serif,sans-serif;
+  --mono:'DM Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --bw:3px; --sh:6px 6px 0 var(--ink); --sh-btn:4px 4px 0 var(--ink);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background-color:var(--bg); color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(23,23,23,.07) 1px,transparent 1px); background-size:22px 22px;}
+.wrap{width:min(100% - 32px, 760px); margin:0 auto; padding-bottom:56px}
+.eyebrow{display:inline-flex; align-items:center; gap:8px; background:var(--acc); color:#fff; font-family:var(--mono);
+  font-size:11px; text-transform:uppercase; letter-spacing:.09em; padding:5px 11px}
+.eyebrow.ink{background:var(--ink)}
+
+header.top{position:sticky; top:0; z-index:50; background:var(--bg); border-bottom:var(--bw) solid var(--ink)}
+header.top .bar{width:min(100% - 32px, 760px); margin:0 auto; height:64px; display:flex; align-items:center; gap:16px}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink)}
+.brand .mark{width:34px; height:34px; background:var(--ink); color:#fff; display:grid; place-items:center; font-family:var(--disp); font-size:19px; line-height:1; padding-top:2px}
+.brand .txt{font-family:var(--mono); font-size:13px; font-weight:500; text-transform:uppercase; letter-spacing:.04em; line-height:1.15}
+.brand .txt i{font-style:normal; color:var(--acc)}
+.brand .txt small{display:block; font-size:9.5px; color:var(--faint); letter-spacing:.06em}
+.back{margin-left:auto; font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink); text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px}
+.back:hover{color:var(--acc); border-color:var(--acc)}
+
+h1{font-family:var(--disp); font-weight:400; text-transform:uppercase; letter-spacing:.012em; line-height:.98; font-size:clamp(32px,6vw,54px); margin:18px 0 10px}
+h1 .r{color:var(--acc)}
+h2{font-family:var(--disp); font-weight:400; text-transform:uppercase; font-size:24px; letter-spacing:.02em; line-height:1; margin-bottom:8px; padding-top:2px}
+.lead{color:var(--dim); max-width:52ch}
+.sect{margin-top:34px}
+
+.btn{display:inline-flex; align-items:center; gap:9px; font-family:var(--mono); font-size:13px; font-weight:500;
+  text-transform:uppercase; letter-spacing:.05em; text-decoration:none; cursor:pointer;
+  padding:12px 20px; background:#fff; color:var(--ink); border:var(--bw) solid var(--ink); box-shadow:var(--sh-btn);
+  transition:transform .14s steps(3), box-shadow .14s steps(3), background .15s, color .15s}
+.btn:hover{transform:translate(-2px,-2px); box-shadow:var(--sh)}
+.btn:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--acc); outline-offset:3px}
+.btn.pri{background:var(--acc); color:#fff}
+.btn.pri:hover{background:var(--acc-d)}
+.btn.sm{padding:8px 14px; font-size:12px}
+.btn:disabled{opacity:.55; box-shadow:none; transform:none; cursor:wait}
+@keyframes tap-pop{0%{transform:translate(0,0)}50%{transform:translate(4px,4px)}100%{transform:translate(0,0)}}
+.btn.tap{animation:tap-pop .24s steps(3)}
+
+.panel{background:var(--card); border:var(--bw) solid var(--ink); box-shadow:var(--sh); padding:24px; margin-top:22px}
+label{display:block; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#3a3a3a; margin-bottom:8px}
+input{width:100%; background:#fff; border:var(--bw) solid var(--ink); box-shadow:inset 0 0 0 2px rgba(23,23,23,.12);
+  padding:13px 14px; font-family:var(--mono); font-size:14px; color:var(--ink); outline:none; transition:box-shadow .15s}
+input:focus{box-shadow:inset 0 0 0 2px var(--acc)}
+.field{margin-bottom:16px}
+
+.tabs{display:flex; border:var(--bw) solid var(--ink); margin-bottom:22px}
+.tabs button{flex:1; font-family:var(--mono); font-size:13px; text-transform:uppercase; letter-spacing:.05em; padding:12px;
+  background:#fff; color:var(--faint); border:none; cursor:pointer; transition:background .15s,color .15s}
+.tabs button+button{border-left:var(--bw) solid var(--ink)}
+.tabs button.on{background:var(--ink); color:#fff}
+
+.msg{display:none; margin-top:14px; padding:12px 14px; border:2px solid var(--ink); font-family:var(--mono); font-size:13px}
+.msg.ok{display:block; background:#eaf7ea; border-color:var(--ok); color:var(--ok)}
+.msg.err{display:block; background:#fdecea; border-color:var(--acc); color:var(--acc-d)}
+
+.kv{display:flex; justify-content:space-between; gap:14px; padding:12px 0; border-bottom:2px solid rgba(23,23,23,.12); font-family:var(--mono); font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv b{font-weight:400; color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.06em}
+.kv span{text-align:right; word-break:break-all}
+.kv span.em{color:var(--acc); word-break:break-all}
+
+.keybox{background:var(--ink); color:#f5f3ee; font-family:var(--mono); font-size:13px; padding:14px 15px;
+  border:var(--bw) solid var(--ink); word-break:break-all; display:flex; align-items:center; gap:12px; justify-content:space-between; margin:10px 0}
+.keybox span{flex:1}
+.keybox .eye{cursor:pointer; color:var(--faint); font-family:var(--mono); font-size:11px; border:2px solid #3a3a3a; padding:4px 9px; background:none; color:#d8d8d0}
+.keybox .eye:hover{color:#fff; border-color:#666}
+.rowbtns{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+
+.code{background:#111; color:#e9e9df; font-family:var(--mono); font-size:12.5px; line-height:1.6; padding:14px 15px;
+  border:var(--bw) solid var(--ink); overflow-x:auto; white-space:pre; margin-top:10px; tab-size:2}
+.code b{color:#8ff0ac; font-weight:500}
+.code .c{color:#8a8a84}
+.codewrap{position:relative}
+.codewrap .copy{position:absolute; top:10px; right:10px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase;
+  letter-spacing:.05em; background:var(--acc); color:#fff; border:2px solid #000; padding:4px 9px; cursor:pointer}
+.codewrap .copy:hover{background:var(--acc-d)}
+.note{border:var(--bw) solid var(--ink); background:var(--mut); padding:14px 16px; font-size:13.5px; margin-top:16px}
+.note b{color:var(--acc)}
+.hide{display:none!important}
+footer.btm{margin-top:40px; border-top:2px solid var(--ink); padding-top:16px; font-family:var(--mono); font-size:11px;
+  text-transform:uppercase; letter-spacing:.05em; color:var(--dim); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+@media (max-width:560px){ .rowbtns .btn{flex:1; justify-content:center} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="/">
+      <span class="mark">am</span>
+      <span class="txt">am <i>/</i> akun<small>by zavedya</small></span>
+    </a>
+    <a class="back" href="/docs">docs</a>
+    <a class="back" href="/">&larr; panel</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== AUTH VIEW ===== -->
+  <section id="authView">
+    <span class="eyebrow">akun &amp; api key</span>
+    <h1>Masuk / <span class="r">Daftar</span></h1>
+    <p class="lead">Buat akun buat dapetin API key. Key dipakai buat integrasi bot WhatsApp, web, atau aplikasi kamu ke panel ini.</p>
+
+    <div class="panel">
+      <div class="tabs">
+        <button id="tabLogin" class="on" onclick="setMode('login')">Masuk</button>
+        <button id="tabReg" onclick="setMode('register')">Daftar</button>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input id="email" type="email" placeholder="nama@email.com" autocomplete="email" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="minimal 6 karakter" autocomplete="current-password">
+      </div>
+      <button class="btn pri" id="submitBtn" onclick="submitForm()">Masuk &rarr;</button>
+      <div id="authMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- ===== DASH VIEW ===== -->
+  <section id="dashView" class="hide">
+    <span class="eyebrow ink">dashboard</span>
+    <h1>Akun <span class="r">kamu</span></h1>
+    <p class="lead">API key di bawah dipakai buat integrasi. Jangan dibagikan ke orang lain.</p>
+
+    <div class="panel">
+      <h2>API Key</h2>
+      <div class="keybox">
+        <span id="keyText">am_••••••••••••</span>
+        <button class="eye" id="eyeBtn" onclick="toggleKey()">lihat</button>
+      </div>
+      <div class="rowbtns">
+        <button class="btn sm" onclick="copyKey(this)">Copy key</button>
+        <button class="btn sm" onclick="rotateKey(this)">Ganti key</button>
+        <button class="btn sm" onclick="logout()">Keluar</button>
+      </div>
+      <div class="kv" style="margin-top:16px"><b>Email</b><span id="accEmail" class="em">-</span></div>
+      <div class="kv"><b>Request via API</b><span id="accReq">0</span></div>
+      <div class="kv"><b>Sisa aktivasi hari ini</b><span id="accQuota">-</span></div>
+      <div class="kv"><b>Terdaftar</b><span id="accSince">-</span></div>
+      <div id="dashMsg" class="msg"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Integrasi</h2>
+      <p class="lead" style="font-size:13.5px">Base URL: <b id="baseUrl" style="font-family:var(--mono)"></b></p>
+
+      <h3 style="font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 4px;color:var(--dim)">1 · kirim link (curl)</h3>
+      <div class="codewrap">
+        <button class="copy" onclick="copySnippet('s1',this)">copy</button>
+        <pre class="code" id="s1"></pre>
+      </div>
+
+      <h3 style="font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 4px;color:var(--dim)">2 · verifikasi &amp; aktivasi (curl)</h3>
+      <div class="codewrap">
+        <button class="copy" onclick="copySnippet('s2',this)">copy</button>
+        <pre class="code" id="s2"></pre>
+      </div>
+
+      <h3 style="font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 4px;color:var(--dim)">3 · bot WhatsApp (node / baileys)</h3>
+      <div class="codewrap">
+        <button class="copy" onclick="copySnippet('s3',this)">copy</button>
+        <pre class="code" id="s3"></pre>
+      </div>
+
+      <div class="note"><b>Catatan:</b> endpoint <b>/api/v1/*</b> wajib header <b>X-API-Key</b>. Limit 5 request / 10 menit per key. Key bisa diganti kapan saja lewat tombol "Ganti key" — key lama langsung mati.</div>
+    </div>
+  </section>
+
+  <footer class="btm">
+    <span>unofficial · reverse engineered · use at your own risk</span>
+    <span><b>zavedya</b> · November 2026</span>
+  </footer>
+</div>
+
+<script>
+const $ = i => document.getElementById(i)
+let mode = 'login'
+let currentUser = null
+let keyVisible = false
+
+function setMode(m) {
+  mode = m
+  $('tabLogin').classList.toggle('on', m === 'login')
+  $('tabReg').classList.toggle('on', m === 'register')
+  $('submitBtn').innerHTML = (m === 'login' ? 'Masuk' : 'Daftar') + ' &rarr;'
+  $('password').autocomplete = m === 'login' ? 'current-password' : 'new-password'
+  $('authMsg').className = 'msg'
+}
+
+function say(el, txt, ok) {
+  const m = $(el)
+  m.textContent = txt
+  m.className = 'msg ' + (ok ? 'ok' : 'err')
+}
+
+function token() { return localStorage.getItem('am_token') || '' }
+
+async function api(path, opts = {}) {
+  opts.headers = Object.assign({ 'content-type': 'application/json' }, opts.headers || {})
+  if (token()) opts.headers['Authorization'] = 'Bearer ' + token()
+  const r = await fetch(path, opts)
+  let j = {}
+  try { j = await r.json() } catch {}
+  return { ok: r.ok, status: r.status, j }
+}
+
+async function submitForm() {
+  const email = $('email').value.trim()
+  const password = $('password').value
+  if (!email.includes('@')) return say('authMsg', 'email gak valid.', 0)
+  if (!password) return say('authMsg', 'password wajib diisi.', 0)
+  const b = $('submitBtn'); b.disabled = true; const old = b.innerHTML; b.textContent = 'proses...'
+  const { ok, j } = await api('/api/auth/' + mode, { method: 'POST', body: JSON.stringify({ email, password }) })
+  b.disabled = false; b.innerHTML = old
+  if (!ok) return say('authMsg', j.message || 'gagal.', 0)
+  localStorage.setItem('am_token', j.token)
+  render(j.user)
+}
+
+function maskKey(k) {
+  if (!k) return 'am_••••'
+  return k.slice(0, 6) + '••••••••••••' + k.slice(-4)
+}
+
+function render(u) {
+  currentUser = u
+  keyVisible = false
+  $('authView').classList.add('hide')
+  $('dashView').classList.remove('hide')
+  $('accEmail').textContent = u.email
+  $('accReq').textContent = Number(u.requests || 0).toLocaleString('id-ID')
+  $('accQuota').textContent = (u.quotaSisa != null ? u.quotaSisa + ' / ' + u.quota : '-')
+  $('accSince').textContent = u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'
+  $('keyText').textContent = maskKey(u.apiKey)
+  $('eyeBtn').textContent = 'lihat'
+  buildSnippets(u)
+}
+
+function toggleKey() {
+  if (!currentUser) return
+  keyVisible = !keyVisible
+  $('keyText').textContent = keyVisible ? currentUser.apiKey : maskKey(currentUser.apiKey)
+  $('eyeBtn').textContent = keyVisible ? 'sembunyi' : 'lihat'
+}
+
+async function copyKey(btn) {
+  if (!currentUser) return
+  try { await navigator.clipboard.writeText(currentUser.apiKey) } catch {}
+  const old = btn.textContent; btn.textContent = 'tersalin ✓'
+  setTimeout(() => btn.textContent = old, 1400)
+}
+
+async function rotateKey(btn) {
+  btn.disabled = true
+  const { ok, j } = await api('/api/auth/rotate', { method: 'POST' })
+  btn.disabled = false
+  if (!ok) return say('dashMsg', j.message || 'gagal.', 0)
+  currentUser.apiKey = j.user.apiKey
+  keyVisible = false
+  $('keyText').textContent = maskKey(currentUser.apiKey)
+  buildSnippets(currentUser)
+  say('dashMsg', 'api key baru dibuat. key lama sudah tidak berlaku.', 1)
+}
+
+function logout() {
+  localStorage.removeItem('am_token')
+  location.reload()
+}
+
+function pad(n) { return String(n).padStart(2, '0') }
+function buildSnippets(u) {
+  const base = location.origin
+  $('baseUrl').textContent = base + '/api/v1'
+  const K = u.apiKey
+  $('s1').textContent =
+`curl -X POST ${base}/api/v1/send-link \\
+  -H "X-API-Key: ${K}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"user@gmail.com"}'`
+  $('s2').textContent =
+`curl -X POST ${base}/api/v1/verify-link \\
+  -H "X-API-Key: ${K}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"user@gmail.com","magicLink":"https://..."}'`
+  $('s3').textContent =
+`const BASE = "${base}/api/v1";
+const KEY  = "${K}";
+
+async function aktivasi(email) {
+  // 1) minta link
+  let r = await fetch(BASE + "/send-link", {
+    method: "POST",
+    headers: { "X-API-Key": KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email })
+  });
+  if (!r.ok) return { error: "gagal kirim link", status: r.status };
+
+  // 2) user kirim link dari email -> balas ke bot
+  //    bot panggil verify:
+  const link = "https://..."; // dari chat user
+  r = await fetch(BASE + "/verify-link", {
+    method: "POST",
+    headers: { "X-API-Key": KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, magicLink: link })
+  });
+  return r.json(); // { success, data: { status, validUntil, ... } }
+}`
+}
+
+async function copySnippet(id, btn) {
+  const txt = $(id).textContent
+  try { await navigator.clipboard.writeText(txt) } catch {}
+  const old = btn.textContent; btn.textContent = 'tersalin ✓'
+  setTimeout(() => btn.textContent = old, 1400)
+}
+
+// animasi tekan
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.btn')
+  if (!b || b.disabled) return
+  b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap')
+  setTimeout(() => b.classList.remove('tap'), 260)
+});
+
+// cek sesi saat load
+;(async () => {
+  if (!token()) return
+  const { ok, j } = await api('/api/auth/me')
+  if (ok && j.user) render(j.user)
+  else localStorage.removeItem('am_token')
+})()
+</script>
+</body>
+</html>
