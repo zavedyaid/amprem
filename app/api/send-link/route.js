@@ -1,6 +1,6 @@
 const express = require('express')
 const auth = require('../../../lib/auth')
-const { friendlyFirebaseError } = require('../../../lib/errors')
+const { friendlyFirebaseError, friendlyCode } = require('../../../lib/errors')
 
 const router = express.Router()
 
@@ -12,7 +12,7 @@ router.post('/', async (req, res) => {
   const em = email.trim().toLowerCase()
   const r = await auth.link(em)
   if (!r.ok) {
-    return res.status(400).json({ success: false, message: friendlyFirebaseError(r.why), code: r.why })
+    return res.status(400).json({ success: false, message: friendlyFirebaseError(r.why), code: friendlyCode(r.why) })
   }
   return res.json({ success: true, email: em, message: `link dikirim ke ${em}. cek inbox / spam.` })
 })
