@@ -297,12 +297,6 @@ footer.btm b{color:var(--ink); font-weight:500}
       <div class="lktext"><b>Kuota email magic link habis</b><span id="quota-info">-</span></div>
     </div>
 
-    <div class="lockbar" id="lockbar">
-      <span class="lk">&#128274;</span>
-      <div class="lktext"><b>Aktivasi wajib masuk</b>Masuk atau daftar dulu — gratis, cukup email.</div>
-      <a class="btn pri" href="/akun">Masuk / Daftar <span class="arw">&rarr;</span></a>
-    </div>
-
     <!-- aktivasi ulang tanpa email (dipakai kalau kuota email magic link habis) -->
     <div class="lockbar sesi" id="sesi">
       <span class="lk">&#8635;</span>
@@ -502,36 +496,10 @@ footer.btm b{color:var(--ink); font-weight:500}
 const $ = i => document.getElementById(i)
 const fmt = n => Number(n || 0).toLocaleString('id-ID')
 
-/* ---------- auth (aktivasi wajib login) ---------- */
-const token = () => localStorage.getItem('am_token') || ''
-const authH = () => (token() ? { Authorization: 'Bearer ' + token() } : {})
-let authed = false
-function lockForm(on) {
-  const f = $('form')
-  if (!f) return
-  f.classList.toggle('locked', on)
-  $('lockbar').classList.toggle('show', on)
-  const els = [$('em'), $('b1'), $('lk'), $('b3')]
-  els.forEach(el => { if (el) el.disabled = on })
-}
-async function checkAuth() {
-  if (!token()) { authed = false; lockForm(true); return }
-  try {
-    const r = await fetch('/api/auth/me', { headers: authH() })
-    if (r.ok) {
-      const j = await r.json()
-      authed = true
-      lockForm(false)
-      const a = document.querySelector('.acct')
-      if (a && j.user) a.innerHTML = 'Akun \u2713'
-    } else {
-      localStorage.removeItem('am_token')
-      authed = false
-      lockForm(true)
-    }
-  } catch { authed = false; lockForm(true) }
-}
-checkAuth()
+/* ---------- tanpa login: aktivasi publik (cukup email) ---------- */
+const authH = () => ({})
+let authed = true
+function lockForm() {}
 
 const count = (el, to) => {
   const from = 0, dur = 750, t0 = performance.now()

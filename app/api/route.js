@@ -41,12 +41,11 @@ router.use('/auth/login', rlLogin);
 router.use('/auth/register', rlRegister);
 router.use('/auth', authRoute);
 
-// panel publik — WAJIB login (Bearer token akun) + rate limit per IP
-// kirim link kena kuota akun (1x/hari); verify & relink gratis
-router.use('/send-link', users.requireToken, users.requireQuota, rlSend, sendLinkRoute);
-router.use('/verify-link', users.requireToken, rlVerify, verifyLinkRoute);
+// panel publik — TANPA login/akun/apikey. Cukup rate limit per IP biar gak disalahgunakan.
+router.use('/send-link', rlSend, sendLinkRoute);
+router.use('/verify-link', rlVerify, verifyLinkRoute);
 // aktivasi ulang pakai sesi tersimpan (tanpa email) — jalur penyelamat saat kuota email habis
-router.use('/relink', users.requireToken, rlVerify, relinkRoute);
+router.use('/relink', rlVerify, relinkRoute);
 
 // integrasi bot / app (wajib API key, limit per key + kuota harian)
 router.use('/v1', v1Route);
