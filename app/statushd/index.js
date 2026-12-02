@@ -65,6 +65,16 @@ function pickCode(req) {
   return raw
 }
 
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+function newCode() {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    let code = ''
+    for (let i = 0; i < 6; i++) code += ALPHABET[Math.floor(Math.random() * ALPHABET.length)]
+    if (!fs.existsSync(path.join(SPOOL, code))) return code
+  }
+  return `S${Date.now().toString(36).toUpperCase().slice(-5)}`
+}
+
 function sessionOf(code) {
   const dir = dirFor(code)
   const meta = readJson(path.join(dir, 'session.json'))
@@ -247,6 +257,87 @@ function render(code, dir, quality, meta) {
 
 router.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '..', '..', 'public', 'statushd.html'))
+})
+
+router.post('/api/upload', async (req, res) => {
+  const code = newCode()
+  const dir = dirFor(code)
+  fs.mkdirSync(dir, { recursive: true })
+  const temp = path.join(dir, 'upload.bin')
+  const cleanup = () => {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true })
+    } catch {}
+  }
+
+  const declared = Number(req.headers['content-length'] || 0)
+  if (declared && declared > MAX_BYTES) {
+    cleanup()
+    return res.status(413).json({ error: `Video maksimal ${Math.round(MAX_BYTES / 1048576)} MB` })
+  }
+
+  let bytes = 0
+  let tooBig = false
+  const out = fs.createWriteStream(temp)
+  const finished = new Promise((resolve, reject) => {
+    req.on('data', (chunk) => {
+      bytes += chunk.length
+      if (bytes > MAX_BYTES && !tooBig) {
+        tooBig = true
+        req.unpipe(out)
+        out.end(() => reject(new Error('too-big')))
+      }
+    })
+    req.on('aborted', () => reject(new Error('aborted')))
+    req.on('error', reject)
+    out.on('error', reject)
+    out.on('finish', resolve)
+  })
+  req.pipe(out)
+
+  try {
+    await finished
+  } catch (error) {
+    cleanup()
+    if (tooBig) return res.status(413).json({ error: `Video maksimal ${Math.round(MAX_BYTES / 1048576)} MB` })
+    return res.status(400).json({ error: 'Upload gagal / terputus' })
+  }
+
+  if (tooBig || bytes === 0) {
+    cleanup()
+    return res.status(413).json({ error: 'Video kosong atau terlalu besar' })
+  }
+
+  const info = await probe(temp)
+  if (!info || !info.width || !info.height) {
+    cleanup()
+    return res.status(422).json({ error: 'File bukan video yang bisa dibaca' })
+  }
+  if (info.duration > MAX_SECONDS) {
+    cleanup()
+    return res.status(413).json({ error: `Durasi maksimal ${Math.round(MAX_SECONDS / 60)} menit` })
+  }
+
+  fs.renameSync(temp, path.join(dir, 'source.mp4'))
+  const meta = {
+    code,
+    title: String(req.query.title || info.width + '×' + info.height).slice(0, 80),
+    source: 'app',
+    createdAt: new Date().toISOString(),
+    width: info.width,
+    height: info.height,
+    duration: info.duration,
+    size: bytes,
+    fps: info.fps || 0,
+    audio: info.audio,
+  }
+  writeJson(path.join(dir, 'session.json'), meta)
+  return res.json({
+    code,
+    ...meta,
+    wa: WA_NUMBER,
+    qualities: Object.entries(QUALITIES).map(([key, value]) => ({ key, label: value.label })),
+  })
 })
 
 router.get('/api/session', async (req, res) => {
