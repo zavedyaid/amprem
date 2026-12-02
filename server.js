@@ -20,6 +20,9 @@ app.use(express.static(path.join(__dirname, 'public'), {
 
 app.use('/api', apiRoutes)
 
+// Status HD: web page + render queue (ffmpeg) for the WhatsApp bot's .statushd
+app.use('/statushd', require('./app/statushd'))
+
 // halaman dokumentasi API
 app.get('/docs', (req, res) => res.sendFile(path.join(__dirname, 'public', 'docs.html')))
 
