@@ -27,8 +27,36 @@ const MAX_SECONDS = Number(process.env.STATUSDH_MAX_SECONDS || 300)
 const MAX_BYTES = Number(process.env.STATUSDH_MAX_BYTES || 200 * 1024 * 1024)
 
 const QUALITIES = {
-  '1080p60': { height: 1080, fps: 60, label: '1080p 60fps' },
-  '720p60': { height: 720, fps: 60, label: '720p 60fps' },
+  '1080p60': { height: 1080, fps: 60, crf: 23, maxrate: '5M', label: '1080p 60fps' },
+  '720p60': { height: 720, fps: 60, crf: 22, maxrate: '3M', label: '720p 60fps' },
+}
+
+// "1080p" = sisi pendek: video portrait tetap 1080x1920 (dulu turun ke 608x1080).
+const scaleFilter = (side) =>
+  `scale=w='if(gte(iw,ih),-2,min(iw,${side}))':h='if(gte(iw,ih),min(ih,${side}),-2)':flags=lanczos`
+
+// AAC dari MediaMuxer app kadang berubah layout jadi LFE+LFE2 di ekor → render mati.
+async function audioTailBreak(file) {
+  try {
+    const { stdout } = await execFileAsync(
+      'ffprobe',
+      [
+        '-v', 'error', '-select_streams', 'a:0', '-show_frames',
+        '-show_entries', 'frame=pts_time,pkt_dts_time,channel_layout',
+        '-of', 'json', file,
+      ],
+      { maxBuffer: 32 * 1024 * 1024 },
+    )
+    const frames = JSON.parse(stdout).frames || []
+    for (const f of frames) {
+      if (!/lfe|unknown/i.test(String(f.channel_layout || ''))) continue
+      const t = Number(f.pts_time || f.pkt_dts_time)
+      if (Number.isFinite(t) && t > 1) return t
+    }
+    return null
+  } catch {
+    return null
+  }
 }
 
 const CODE_RE = /^[A-Z0-9]{4,10}$/
@@ -169,7 +197,7 @@ function streamFile(res, file, { download = false } = {}) {
   return fs.createReadStream(file).pipe(res)
 }
 
-function render(code, dir, quality, meta) {
+async function render(code, dir, quality, meta) {
   const spec = QUALITIES[quality]
   const input = path.join(dir, 'source.mp4')
   const output = outFileFor(dir, quality)
@@ -184,27 +212,37 @@ function render(code, dir, quality, meta) {
   jobs.set(code, state)
   writeJson(path.join(dir, 'render.json'), state)
 
-  return new Promise((resolve) => {
-    const filter =
-      `scale=-2:${spec.height}:flags=lanczos,` +
-      'hqdn3d=1:0.8:6:6,unsharp=5:5:0.8:5:5:0.4,' +
-      `fps=${spec.fps}`
+  const breakAt = meta.audio ? await audioTailBreak(input) : null
+  const limit = breakAt === null ? 0 : Math.max(0, breakAt - 0.2)
+  const hasAudio = !!meta.audio && (breakAt === null || limit >= 1)
 
+  const srcShort = Math.min(Number(meta.width) || 0, Number(meta.height) || 0)
+  const parts = [scaleFilter(spec.height), 'hqdn3d=1:0.8:6:6']
+  if (srcShort > spec.height) parts.push('unsharp=5:5:0.6:5:5:0.3')
+  parts.push(`fps=${spec.fps}`)
+
+  return new Promise((resolve) => {
     const args = [
       '-y', '-hide_banner', '-nostdin', '-loglevel', 'error',
       '-i', input,
-      '-map', '0:v:0', '-map', '0:a:0?',
-      '-vf', filter,
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac', '-b:a', '192k',
-      '-movflags', '+faststart',
-      '-progress', 'pipe:1', '-nostats',
-      temp,
+      '-map', '0:v:0',
     ]
+    if (hasAudio) args.push('-map', '0:a:0', '-af', 'aformat=channel_layouts=stereo')
+    else args.push('-an')
+    args.push(
+      '-vf', parts.join(','),
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '23',
+      '-maxrate', spec.maxrate, '-bufsize', `${parseInt(spec.maxrate, 10) * 2}M`,
+      '-pix_fmt', 'yuv420p',
+    )
+    if (hasAudio) args.push('-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-ac', '2')
+    if (limit > 0) args.push('-t', limit.toFixed(3))
+    args.push('-movflags', '+faststart', '-progress', 'pipe:1', '-nostats', temp)
 
     const child = spawn('ffmpeg', args, { stdio: ['ignore', 'pipe', 'pipe'] })
     let stderr = ''
-    const durationUs = Math.max(1, Math.round((meta.duration || 0) * 1_000_000))
+    const total = Math.min(Number(meta.duration) || 0, limit > 0 ? limit : Infinity) || 1
+    const durationUs = Math.max(1, Math.round(total * 1_000_000))
 
     child.stdout.on('data', (chunk) => {
       for (const line of String(chunk).split('\n')) {
