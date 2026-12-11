@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 const auth = require('../../lib/auth')
 const { friendlyFirebaseError, friendlyCode } = require('../../lib/errors')
 const { recordActivation, getStats } = require('../../lib/stats')
+const { cariKedaluwarsa, labelKedaluwarsa } = require('../../lib/expiry')
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -31,6 +32,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const now = new Date()
   const until = new Date()
   until.setFullYear(until.getFullYear() + 1)
+  const bulan = (d: Date) => {
+    const n = d.toLocaleDateString('id-ID', { month: 'long' })
+    return n.charAt(0).toUpperCase() + n.slice(1)
+  }
+  const validUntilLabel = `${until.getDate()} ${bulan(until)} ${until.getFullYear()}`
+
+  // Masa aktif asli datang dari verifyPurchase (expiryTimeMillis), BUKAN dari panel.
+  // AM_SHOW_PANEL_ESTIMATE=on -> paksa tampilkan perkiraan panel (untuk debugging).
+  const serverMs = cariKedaluwarsa(premium.r)
+  const serverLabel = labelKedaluwarsa(serverMs)
+  const tampilPerkiraanPanel = /^(1|on|true|yes)$/i.test(String(process.env.AM_SHOW_PANEL_ESTIMATE || ''))
+  const displayUntil = tampilPerkiraanPanel ? validUntilLabel : serverLabel || validUntilLabel
+  const displaySource = tampilPerkiraanPanel || !serverLabel ? 'panel' : 'server'
+  const altUntil = displaySource === 'server' ? validUntilLabel : serverLabel || null
+  const validUntilTimestamp = serverMs || until.getTime()
 
   return res.status(200).json({
     success: true,
@@ -51,12 +67,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       subscriptionType: 'Yearly VIP License',
       orderId: premium.order || null,
       activatedAt: now.toISOString(),
-      validUntil: until.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }),
-      validUntilTimestamp: until.getTime(),
+      validUntil: displayUntil,
+      validUntilLabel,
+      validUntilTimestamp,
+      displayUntil,
+      displaySource,
+      altUntil,
+      panelEstimate: tampilPerkiraanPanel,
+      serverExpiry: serverMs ? { ms: serverMs, tanggal: new Date(serverMs).toISOString(), label: serverLabel } : null,
       tokenType: 'Bearer',
       idToken: v.id,
       refreshToken: v.ref,
-      premiumResponse: premium.ok ? premium.r : null,
+      premiumResponse: premium.r || null,
       premiumError: premium.ok ? null : premium.why,
       profile: v.user || null
     }

@@ -313,13 +313,21 @@ export default function Home() {
           </div>
 
           <div className={`panel${step === 3 ? '' : ' hide'}`}>
-            <div className="plan-badge">✓ Premium active · VIP yearly</div>
-            <h3 style={{ color: 'var(--acc)' }}>Aktivasi berhasil</h3>
-            <p className="hint">Detail akun di bawah, token bisa dicopy.</p>
+            {result?.status === 'ACTIVE' ? (
+              <div className="plan-badge">✓ Premium active · VIP yearly</div>
+            ) : (
+              <div className="plan-badge" style={{ color: 'var(--acc)', borderColor: 'var(--acc)' }}>✗ Premium belum aktif</div>
+            )}
+            <h3 style={{ color: 'var(--acc)' }}>{result?.status === 'ACTIVE' ? 'Aktivasi berhasil' : 'Login berhasil, premium gagal'}</h3>
+            <p className="hint">
+              {result?.status === 'ACTIVE'
+                ? 'Detail akun di bawah, token bisa dicopy.'
+                : 'Akun email-nya kebaca, tapi server Alight gak ngasih masa aktif. Lihat respons server di bawah.'}
+            </p>
             <div className="kv"><b>Email</b><span className="em">{result?.email || '-'}</span></div>
             <div className="kv"><b>UID</b><span>{result?.uid || '-'}</span></div>
             <div className="kv"><b>Order</b><span>{result?.orderId || '-'}</span></div>
-            <div className="kv"><b>Masa aktif</b><span>{until}</span></div>
+            <div className="kv"><b>Masa aktif</b><span>{until}{result?.displaySource === 'panel' ? ' (perkiraan)' : ''}</span></div>
             {altUntil && altUntil !== until && (
               <div className="kv"><b>Perkiraan panel</b><span>{altUntil}</span></div>
             )}

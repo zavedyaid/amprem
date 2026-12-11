@@ -18,6 +18,12 @@ export type VerifyData = {
   uid: string
   orderId: string | null
   validUntil: string
+  validUntilLabel?: string
+  validUntilTimestamp?: number
+  displayUntil?: string
+  displaySource?: 'server' | 'panel'
+  altUntil?: string | null
+  serverExpiry?: { ms: number; tanggal: string; label: string } | null
   idToken: string
   premiumResponse?: unknown
   premiumError?: string | null
