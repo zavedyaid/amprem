@@ -1,28 +1,21 @@
-const express = require('express')
+/**
+ * am panel — Next.js custom server (Node http murni).
+ * Semua halaman di pages/*.tsx, semua API di pages/api/*.js.
+ * Tanpa express, tanpa file html statis.
+ */
+const http = require('node:http')
 const next = require('next')
 
 const dev = process.env.NODE_ENV !== 'production'
-const nextApp = next({ dev })
-const handle = nextApp.getRequestHandler()
-
 const PORT = Number(process.env.PORT || 3300)
+const HOST = process.env.HOST || '0.0.0.0'
 
-nextApp.prepare().then(() => {
-  const server = express()
+const app = next({ dev, dir: __dirname })
+const handle = app.getRequestHandler()
 
-  // body parser hanya untuk JSON/urlencoded; upload video statushd (raw stream)
-  // tidak tersentuh karena content-type-nya bukan JSON.
-  server.use(express.json())
-  server.use(express.urlencoded({ extended: true }))
-
-  // Status HD: API upload/render/stream (ffmpeg) tetap di Express.
-  // Halaman /statushd sendiri dilayani Next (pages/statushd.tsx).
-  server.use('/statushd', require('./app/statushd'))
-
-  // semua halaman & API JSON (/api/*) dilayani Next (pages/, pages/api/)
-  server.all('*', (req, res) => handle(req, res))
-
-  server.listen(PORT, () => {
-    console.log(`server jalan di http://localhost:${PORT}`)
+app.prepare().then(() => {
+  const server = http.createServer((req, res) => handle(req, res))
+  server.listen(PORT, HOST, () => {
+    console.log(`server jalan di http://${HOST}:${PORT}`)
   })
 })
