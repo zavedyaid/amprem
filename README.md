@@ -10,7 +10,9 @@
 
 [![site](https://img.shields.io/badge/site-am.zavedya.id-7c3aed?style=for-the-badge)](https://am.zavedya.id)
 [![docs](https://img.shields.io/badge/docs-%2Fdocs-2563eb?style=for-the-badge)](https://am.zavedya.id/docs)
-[![node](https://img.shields.io/badge/node-18%2B-16a34a?style=for-the-badge)](https://nodejs.org)
+[![next](https://img.shields.io/badge/next.js-16-black?style=for-the-badge&logo=nextdotjs)](https://nextjs.org)
+[![react](https://img.shields.io/badge/react-19-61dafb?style=for-the-badge&logo=react)](https://react.dev)
+[![node](https://img.shields.io/badge/node-18%2B-16a34a?style=for-the-badge&logo=nodedotjs)](https://nodejs.org)
 
 <br>
 
@@ -29,6 +31,36 @@
 
 > ### ⚠️ Peringatan
 > Ini **bukan produk resmi Alight Creative**. Seluruh kode ditulis **dari 0 oleh ZaveDyaID** — hasil riset independen, bukan fork, bukan copas. Semua merek dagang milik pemiliknya. Pakai dengan risiko sendiri.
+
+---
+
+## 🧱 Stack
+
+Website panel-nya **React + Next.js**, jalan di atas **Node.js** murni (`node:http`) sebagai custom server:
+
+| lapisan | teknologi |
+|---|---|
+| framework | Next.js 16 (pages router) |
+| UI | React 19 + TypeScript |
+| server | Node.js `http` murni + Next request handler (`server.js`) |
+| styling | CSS global, tanpa framework UI |
+
+Tidak ada file HTML statis: semua halaman di `pages/*.tsx`, semua API di `pages/api/*.js`.
+
+```
+am/
+├── server.js              # custom server: node http + next handler
+├── pages/
+│   ├── index.tsx          # panel aktivasi
+│   ├── docs.tsx           # dokumentasi API
+│   ├── statushd.tsx       # status render HD
+│   └── api/               # semua endpoint API (send-link, verify-link, stats, ...)
+├── components/            # komponen React
+├── lib/                   # logika bersama (statushd, stats, ...)
+├── public/                # ikon & gambar statis
+├── am.js                  # CLI
+└── neo/                   # panel NestJS terpisah (neo.zavedya.id)
+```
 
 ---
 
@@ -62,11 +94,13 @@ node am.js
 </details>
 
 <details open>
-<summary><b>🌐 Mode Web</b></summary>
+<summary><b>🌐 Mode Web (Next.js)</b></summary>
 
 ```bash
 npm install
-node server.js
+npm run dev      # development
+# atau
+npm run build && npm start   # production
 ```
 
 buka `http://localhost:3300` — ikuti 3 langkah di layar.
@@ -91,6 +125,8 @@ curl -X POST https://<host>/api/v1/send-link \
 | `POST` | `/api/v1/send-link` | kirim magic link ke email |
 | `POST` | `/api/v1/verify-link` | verifikasi + aktifkan premium |
 | `GET` | `/api/v1/stats` | statistik aktivasi |
+| `GET` | `/api/status` | healthcheck server |
+| `GET` | `/api/statushd/*` | antrian render HD |
 
 **Batas:** 5 request / 10 menit per key · kuota 1 aktivasi / akun / hari. Dokumentasi lengkap → **/docs**.
 
@@ -109,7 +145,7 @@ POST /api/relink        (wajib login panel)
 
 ## 🛡️ Keamanan
 
-> Panel wajib login · rate limit per IP & per key · kuota harian · IP gagal berulang diblokir sementara · path/UA scanner ditolak · API key dibanding **constant-time**.
+> Panel wajib login · rate limit per IP & per key · kuota harian · IP gagal berulang diblokir sementara · path/UA scanner ditolak · API key dibandingkan **constant-time**.
 
 ---
 
