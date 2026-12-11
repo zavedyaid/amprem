@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+.env
+
+# local state
+data/
+dist/
+node_modules/
+*.tsbuildinfo
