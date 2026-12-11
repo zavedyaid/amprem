@@ -13,3 +13,6 @@ node_modules/
 
 # TypeScript incremental cache
 *.tsbuildinfo
+
+.env
+.env.*
