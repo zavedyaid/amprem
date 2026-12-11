@@ -1,21 +1,25 @@
-const express = require('express')
-const auth = require('../../../lib/auth')
-const { friendlyFirebaseError, friendlyCode } = require('../../../lib/errors')
-const { recordActivation, getStats } = require('../../../lib/stats')
+import type { NextApiRequest, NextApiResponse } from 'next'
 
-const router = express.Router()
+const auth = require('../../lib/auth')
+const { friendlyFirebaseError, friendlyCode } = require('../../lib/errors')
+const { recordActivation, getStats } = require('../../lib/stats')
 
-router.post('/', async (req, res) => {
-  const { email, magicLink } = req.body
-  if (!email || !email.includes('@')) {
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST')
+    return res.status(405).json({ success: false, message: 'method tidak didukung' })
+  }
+
+  const { email, magicLink } = req.body || {}
+  if (!email || !String(email).includes('@')) {
     return res.status(400).json({ success: false, message: 'email wajib diisi.' })
   }
-  if (!magicLink || !magicLink.trim()) {
+  if (!magicLink || !String(magicLink).trim()) {
     return res.status(400).json({ success: false, message: 'link dari email wajib diisi.' })
   }
 
-  const em = email.trim().toLowerCase()
-  const v = await auth.auth(em, magicLink.trim())
+  const em = String(email).trim().toLowerCase()
+  const v = await auth.auth(em, String(magicLink).trim())
   if (!v.ok) {
     return res.status(400).json({ success: false, message: friendlyFirebaseError(v.why), code: friendlyCode(v.why) })
   }
@@ -28,11 +32,11 @@ router.post('/', async (req, res) => {
   const until = new Date()
   until.setFullYear(until.getFullYear() + 1)
 
-  return res.json({
+  return res.status(200).json({
     success: true,
     message: premium.ok ? 'verifikasi berhasil, premium aktif.' : 'login berhasil, aktivasi premium gagal.',
     data: {
-      stats: stats,
+      stats,
       uid: v.uid,
       email: v.user?.email || em,
       emailVerified: v.user?.emailVerified ?? true,
@@ -57,6 +61,4 @@ router.post('/', async (req, res) => {
       profile: v.user || null
     }
   })
-})
-
-module.exports = router
+}

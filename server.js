@@ -1,31 +1,28 @@
 const express = require('express')
-const path = require('path')
-const apiRoutes = require('./app/api/route')
+const next = require('next')
 
-const app = express()
-const PORT = 3300
+const dev = process.env.NODE_ENV !== 'production'
+const nextApp = next({ dev })
+const handle = nextApp.getRequestHandler()
 
-app.use(require('cors')())
-app.use(express.json())
-app.use(express.urlencoded({ extended: true }))
-app.use(express.static(path.join(__dirname, 'public'), {
-  etag: true,
-  lastModified: true,
-  setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html') || filePath.endsWith('.css') || filePath.endsWith('.js')) {
-      res.setHeader('Cache-Control', 'no-cache, must-revalidate')
-    }
-  }
-}))
+const PORT = Number(process.env.PORT || 3300)
 
-app.use('/api', apiRoutes)
+nextApp.prepare().then(() => {
+  const server = express()
 
-// Status HD: web page + render queue (ffmpeg) for the WhatsApp bot's .statushd
-app.use('/statushd', require('./app/statushd'))
+  // body parser hanya untuk JSON/urlencoded; upload video statushd (raw stream)
+  // tidak tersentuh karena content-type-nya bukan JSON.
+  server.use(express.json())
+  server.use(express.urlencoded({ extended: true }))
 
-// halaman dokumentasi API
-app.get('/docs', (req, res) => res.sendFile(path.join(__dirname, 'public', 'docs.html')))
+  // Status HD: API upload/render/stream (ffmpeg) tetap di Express.
+  // Halaman /statushd sendiri dilayani Next (pages/statushd.tsx).
+  server.use('/statushd', require('./app/statushd'))
 
-app.listen(PORT, () => {
-  console.log(`server jalan di http://localhost:${PORT}`)
+  // semua halaman & API JSON (/api/*) dilayani Next (pages/, pages/api/)
+  server.all('*', (req, res) => handle(req, res))
+
+  server.listen(PORT, () => {
+    console.log(`server jalan di http://localhost:${PORT}`)
+  })
 })

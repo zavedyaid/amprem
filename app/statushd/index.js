@@ -291,11 +291,8 @@ async function render(code, dir, quality, meta) {
   })
 }
 
-// ────────────────────────────────────────────────────────────── page + api ──
-
-router.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', '..', 'public', 'statushd.html'))
-})
+// ────────────────────────────────────────────────────────────── api only ──
+// Halaman /statushd dilayani Next (pages/statushd.tsx); router ini hanya API.
 
 router.post('/api/upload', async (req, res) => {
   const code = newCode()
