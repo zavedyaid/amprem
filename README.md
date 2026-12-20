@@ -106,6 +106,32 @@ buka `http://localhost:3300` — ikuti 3 langkah di layar.
 
 </details>
 
+<details open>
+<summary><b>☁️ Deploy ke Vercel</b></summary>
+
+Repo ini sudah siap Vercel (Next.js + `pages/api/*`, tanpa custom server):
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/zavedyaid/amprem)
+
+Atau manual:
+
+```bash
+vercel --prod
+```
+
+Set env minimal di dashboard Vercel (lihat `.env.example`):
+
+| env | wajib | isi |
+|---|:---:|---|
+| `AM_FIREBASE_KEY` | ✅ | API key Firebase project alight-creative |
+| `AM_FIREBASE_KEYS` | opsional | pool key dipisah koma (`key` atau `key@referer`) |
+| `AM_PRODUCT_ID` | opsional | default `am.full.sub.annual.19q4` |
+| `AM_SKU_TYPE` | opsional | default `subs` |
+| `AM_PURCHASE_TOKEN` | opsional | token purchase Play Store |
+| `AM_SHOW_PANEL_ESTIMATE` | opsional | `on` = tampilkan perkiraan 1 tahun panel |
+
+</details>
+
 ---
 
 ## 🔌 API

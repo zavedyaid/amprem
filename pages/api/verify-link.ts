@@ -79,7 +79,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       idToken: v.id,
       refreshToken: v.ref,
       premiumResponse: premium.r || null,
-      premiumError: premium.ok ? null : premium.why,
+      premiumError: premium.ok ? null : (premium.why || 'server Alight tidak mengembalikan data'),
       profile: v.user || null
     }
   })

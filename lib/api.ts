@@ -38,7 +38,8 @@ async function get<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
     if (!r.ok || j.success === false) {
       return { ok: false, message: String(j.message || j.error || 'http ' + r.status), code: j.code as string | undefined, status: r.status }
     }
-    return { ok: true, data: j as T }
+    // endpoint lama flat ({success,...}); verify-link bungkus di {success,message,data}
+    return { ok: true, data: ((j.data ?? j) as T) }
   } catch {
     return { ok: false, message: 'server gak nyambung', status: 0 }
   }
