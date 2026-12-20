@@ -53,10 +53,9 @@ am/
 ├── pages/
 │   ├── index.tsx          # panel aktivasi
 │   ├── docs.tsx           # dokumentasi API
-│   ├── statushd.tsx       # status render HD
 │   └── api/               # semua endpoint API (send-link, verify-link, stats, ...)
 ├── components/            # komponen React
-├── lib/                   # logika bersama (statushd, stats, ...)
+├── lib/                   # logika bersama (auth, stats, expiry, ...)
 ├── public/                # ikon & gambar statis
 ├── am.js                  # CLI
 └── neo/                   # panel NestJS terpisah (neo.zavedya.id)
@@ -126,7 +125,6 @@ curl -X POST https://<host>/api/v1/send-link \
 | `POST` | `/api/v1/verify-link` | verifikasi + aktifkan premium |
 | `GET` | `/api/v1/stats` | statistik aktivasi |
 | `GET` | `/api/status` | healthcheck server |
-| `GET` | `/api/statushd/*` | antrian render HD |
 
 **Batas:** 5 request / 10 menit per key · kuota 1 aktivasi / akun / hari. Dokumentasi lengkap → **/docs**.
 

@@ -14,8 +14,8 @@ type Meta = {
 
 type Props = {
   meta: Meta
-  /** '' = home, 'docs', 'statushd' */
-  variant?: '' | 'docs' | 'statushd'
+  /** '' = home, 'docs' */
+  variant?: '' | 'docs'
   children: ReactNode
 }
 
@@ -23,13 +23,13 @@ const SITE = 'https://am.zavedya.id'
 
 /** Head + favicon/manifest/font untuk semua halaman (pengganti <head> di HTML lama). */
 export default function Shell({ meta, variant = '', children }: Props) {
-  const path = variant === 'docs' ? '/docs' : variant === 'statushd' ? '/statushd' : '/'
+  const path = variant === 'docs' ? '/docs' : '/'
   return (
     <>
       <Head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content={variant === 'statushd' ? '#f02719' : '#f8f6f1'} />
+        <meta name="theme-color" content="#f8f6f1" />
         <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
