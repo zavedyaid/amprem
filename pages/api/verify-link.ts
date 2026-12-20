@@ -27,7 +27,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const uid = v.uid || v.user?.localId || '-'
   const premium = await auth.pro(v.id)
-  const stats = premium.ok ? recordActivation({ email: v.user?.email || em, uid: v.uid, order: premium.order || null }) : getStats()
+  const stats = premium.ok
+    ? await recordActivation({ email: v.user?.email || em, uid: v.uid, order: premium.order || null })
+    : await getStats()
 
   const now = new Date()
   const until = new Date()

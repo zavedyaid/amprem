@@ -129,6 +129,13 @@ Set env minimal di dashboard Vercel (lihat `.env.example`):
 | `AM_SKU_TYPE` | opsional | default `subs` |
 | `AM_PURCHASE_TOKEN` | opsional | token purchase Play Store |
 | `AM_SHOW_PANEL_ESTIMATE` | opsional | `on` = tampilkan perkiraan 1 tahun panel |
+| `S3_ENDPOINT` | ✅* | endpoint S3 (mis. `https://s3.zavedya.id`) — ledger aktivasi |
+| `S3_BUCKET` | ✅* | bucket S3 |
+| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | ✅* | kredensial S3 |
+| `S3_REGION` / `S3_FORCE_PATH_STYLE` | opsional | default `us-east-1` / path-style |
+| `AM_LEDGER_KEY` | opsional | default `am/activations.jsonl` |
+
+\* wajib di Vercel biar ledger aktivasi awet (tanpa ini cuma nulis ke `/tmp` yang hilang tiap cold start). File `data/activations.jsonl` lokal tetap dipakai kalau env S3 kosong.
 
 </details>
 
